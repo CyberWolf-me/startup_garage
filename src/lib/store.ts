@@ -5,6 +5,14 @@ export type TaskStatus = 'todo' | 'in-progress' | 'done'
 export type TaskTag = 'Validation' | 'Product' | 'Growth'
 export type InvestorStatus = 'Not Contacted' | 'Contacted' | 'Meeting Scheduled' | 'Passed'
 export type ActivePage = 'dashboard' | 'tasks' | 'mentor' | 'investors' | 'progress'
+export type MessageRole = 'user' | 'assistant'
+
+export interface ChatMessage {
+  id: string
+  role: MessageRole
+  content: string
+  timestamp: number
+}
 
 export interface Task {
   id: string
@@ -48,6 +56,8 @@ interface AppState {
   startupProgress: number
   nextMilestone: string
   streakDays: number
+  chatMessages: ChatMessage[]
+  isChatLoading: boolean
 
   setActivePage: (page: ActivePage) => void
   addTask: (task: Task) => void
@@ -62,6 +72,9 @@ interface AppState {
   setInvestorModalOpen: (open: boolean) => void
   togglePitchDeckItem: (item: string) => void
   updateStartupProgress: (value: number) => void
+  addChatMessage: (message: ChatMessage) => void
+  clearChatMessages: () => void
+  setChatLoading: (loading: boolean) => void
 }
 
 const initialTasks: Task[] = [
@@ -274,6 +287,8 @@ export const useAppStore = create<AppState>()(
       startupProgress: 45,
       nextMilestone: '10 active users',
       streakDays: 5,
+      chatMessages: [],
+      isChatLoading: false,
 
       setActivePage: (page) => set({ activePage: page }),
 
@@ -317,6 +332,13 @@ export const useAppStore = create<AppState>()(
         })),
 
       updateStartupProgress: (value) => set({ startupProgress: value }),
+
+      addChatMessage: (message) =>
+        set((state) => ({ chatMessages: [...state.chatMessages, message] })),
+
+      clearChatMessages: () => set({ chatMessages: [] }),
+
+      setChatLoading: (loading) => set({ isChatLoading: loading }),
     }),
     {
       name: 'startup-garage-storage',
