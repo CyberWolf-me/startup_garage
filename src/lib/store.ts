@@ -48,8 +48,12 @@ interface AppState {
   startupProgress: number
   nextMilestone: string
   streakDays: number
+  workspaceName: string
+  stageLabel: string
 
   setActivePage: (page: ActivePage) => void
+  setWorkspaceName: (name: string) => void
+  setStageLabel: (label: string) => void
   addTask: (task: Task) => void
   updateTask: (id: string, updates: Partial<Task>) => void
   moveTask: (id: string, newStatus: TaskStatus) => void
@@ -274,8 +278,12 @@ export const useAppStore = create<AppState>()(
       startupProgress: 45,
       nextMilestone: '10 active users',
       streakDays: 5,
+      workspaceName: 'Startup Garage',
+      stageLabel: 'MVP Stage',
 
       setActivePage: (page) => set({ activePage: page }),
+      setWorkspaceName: (name) => set({ workspaceName: name }),
+      setStageLabel: (label) => set({ stageLabel: label }),
 
       addTask: (task) =>
         set((state) => ({ tasks: [...state.tasks, task] })),

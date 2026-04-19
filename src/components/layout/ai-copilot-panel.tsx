@@ -1,104 +1,202 @@
-import { Sparkles, Plus, MessageCircle, BarChart3, AlertTriangle } from 'lucide-react'
+import { useMemo } from 'react'
+import {
+  Sparkles,
+  Plus,
+  MessageCircle,
+  BarChart3,
+  AlertTriangle,
+  ChevronDown,
+} from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible'
 import { useAppStore } from '@/lib/store'
+import { CopilotChat } from '@/components/layout/copilot-chat'
+import { cn } from '@/lib/utils'
 
 export function AICopilotPanel() {
-  const { setTaskModalOpen, setActivePage } = useAppStore()
+  const {
+    setTaskModalOpen,
+    setActivePage,
+    activePage,
+    tasks,
+    streakDays,
+    mentorFeedback,
+    investors,
+    nextMilestone,
+    startupProgress,
+    workspaceName,
+    stageLabel,
+  } = useAppStore()
+
+  const stats = useMemo(() => {
+    const done = tasks.filter((t) => t.status === 'done').length
+    const validationDone = tasks.filter(
+      (t) => t.tag === 'Validation' && t.status === 'done'
+    ).length
+    const interviewGoal = 5
+    return {
+      tasksCompleted: done,
+      userInterviewsLabel: `${Math.min(validationDone, interviewGoal)}/${interviewGoal}`,
+      streakDays,
+    }
+  }, [tasks, streakDays])
+
+  const snapshot = useMemo(
+    () => ({
+      workspaceName,
+      stageLabel,
+      activePage,
+      tasks,
+      investors,
+      nextMilestone,
+      startupProgress,
+      streakDays,
+      mentorNoteCount: mentorFeedback.length,
+    }),
+    [
+      workspaceName,
+      stageLabel,
+      activePage,
+      tasks,
+      investors,
+      nextMilestone,
+      startupProgress,
+      streakDays,
+      mentorFeedback.length,
+    ]
+  )
+
+  const handleTalkToUsers = () => {
+    setActivePage('tasks')
+    toast.message('User validation', {
+      description:
+        'Pick a Validation task or add one for interviews. Ship learning, not just features.',
+    })
+  }
 
   return (
-    <aside className="flex h-screen w-80 flex-col border-l border-[#E2E8F0] bg-white">
-      {/* Header */}
-      <div className="flex items-center gap-2 border-b border-[#E2E8F0] px-5 py-4">
-        <Sparkles className="h-4 w-4 text-[#2563EB]" />
-        <h2 className="text-sm font-bold text-[#0F172A]">AI Copilot</h2>
-        <span className="ml-auto inline-flex items-center rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#2563EB]">
-          AI ✨
+    <aside className="flex min-h-0 w-[min(100%,20rem)] shrink-0 flex-col border-l border-[#E2E8F0] bg-white shadow-[inset_1px_0_0_#F1F5F9] sm:w-80">
+      <div className="flex shrink-0 items-center gap-2 border-b border-[#E2E8F0] px-4 py-3">
+        <Sparkles className="h-4 w-4 shrink-0 text-[#2563EB]" aria-hidden />
+        <h2 className="min-w-0 truncate text-sm font-bold text-[#0F172A]">
+          Copilot
+        </h2>
+        <span className="ml-auto shrink-0 rounded-full bg-[#F1F5F9] px-2 py-0.5 text-[10px] font-semibold text-[#64748B]">
+          Quick replies
         </span>
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-5">
-        {/* Today's Focus */}
-        <div className="rounded-2xl border border-[#DBEAFE] bg-[#EFF6FF] p-4">
-          <div className="mb-2 flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded-md bg-[#2563EB]">
-              <Sparkles className="h-3.5 w-3.5 text-white" />
+      <Collapsible defaultOpen={false} className="group shrink-0 border-b border-[#E2E8F0]">
+        <CollapsibleTrigger
+          className={cn(
+            'flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-xs font-semibold text-[#64748B]',
+            'hover:bg-[#F8FAFC] group-data-[state=open]:bg-[#F8FAFC]'
+          )}
+        >
+          <span>Briefing & shortcuts</span>
+          <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="max-h-[36vh] overflow-y-auto border-t border-[#F1F5F9] px-4 pb-3">
+          <div className="space-y-3 pt-3">
+            <div className="rounded-xl border border-[#DBEAFE] bg-[#EFF6FF] p-3">
+              <div className="mb-1 flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-[#2563EB]" aria-hidden />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2563EB]">
+                  Today&apos;s focus
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-[#1E3A5F]">
+                Talk to 5 users today to validate your core hypothesis.
+              </p>
             </div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-              Today&apos;s Focus
-            </span>
+
+            <div className="rounded-xl border border-[#FDE68A] bg-[#FFFBEB] p-3">
+              <div className="mb-1 flex items-center gap-2">
+                <AlertTriangle className="h-3.5 w-3.5 text-[#D97706]" aria-hidden />
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#92400E]">
+                  Risk alert
+                </span>
+              </div>
+              <p className="text-xs leading-relaxed text-[#78350F]">
+                Update KPIs before your next investor touchpoint.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                Shortcuts
+              </p>
+              <div className="flex flex-col gap-1.5">
+                <Button
+                  onClick={() => setTaskModalOpen(true)}
+                  size="sm"
+                  className="h-8 w-full justify-start gap-2 rounded-xl bg-[#2563EB] text-xs text-white hover:bg-[#1D4ED8]"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden />
+                  Add task
+                </Button>
+                <Button
+                  onClick={handleTalkToUsers}
+                  size="sm"
+                  variant="outline"
+                  className="h-8 w-full justify-start gap-2 rounded-xl border-[#E2E8F0] text-xs"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+                  Talk to users
+                </Button>
+                <Button
+                  onClick={() => setActivePage('progress')}
+                  size="sm"
+                  variant="outline"
+                  className="h-8 w-full justify-start gap-2 rounded-xl border-[#E2E8F0] text-xs"
+                >
+                  <BarChart3 className="h-3.5 w-3.5" aria-hidden />
+                  Progress
+                </Button>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-xs">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">
+                This week
+              </p>
+              <div className="space-y-1.5 text-[#64748B]">
+                <div className="flex justify-between">
+                  <span>Tasks done</span>
+                  <span className="font-semibold text-[#0F172A]">
+                    {stats.tasksCompleted}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Validation</span>
+                  <span className="font-semibold text-[#2563EB]">
+                    {stats.userInterviewsLabel}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Streak</span>
+                  <span className="font-semibold text-[#0F172A]">
+                    {stats.streakDays}d
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {mentorFeedback.length > 0 && (
+              <p className="text-center text-[10px] text-[#94A3B8]">
+                {mentorFeedback.length} mentor notes
+              </p>
+            )}
           </div>
-          <p className="text-sm leading-relaxed font-medium text-[#1E3A5F]">
-            Talk to 5 users today to validate your core hypothesis. You haven&apos;t moved on user validation in 3 days.
-          </p>
-        </div>
+        </CollapsibleContent>
+      </Collapsible>
 
-        {/* Risks */}
-        <div className="rounded-2xl border border-[#FDE68A] bg-[#FFFBEB] p-4">
-          <div className="mb-2 flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-[#D97706]" />
-            <span className="text-xs font-bold uppercase tracking-wider text-[#92400E]">
-              Risk Alert
-            </span>
-          </div>
-          <p className="text-sm leading-relaxed text-[#78350F]">
-            You haven&apos;t updated KPIs in 7 days. Investors will ask for metrics at your next meeting.
-          </p>
-        </div>
-
-        {/* Suggested Actions */}
-        <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-            Suggested Actions
-          </p>
-
-          <Button
-            onClick={() => setTaskModalOpen(true)}
-            className="w-full justify-start gap-2 rounded-xl bg-[#2563EB] text-white shadow-sm hover:bg-[#1D4ED8]"
-          >
-            <Plus className="h-4 w-4" />
-            Add Task
-          </Button>
-
-          <Button
-            onClick={() => {}}
-            variant="outline"
-            className="w-full justify-start gap-2 rounded-xl border-[#E2E8F0] text-[#334155] hover:bg-[#F8FAFC] hover:text-[#2563EB]"
-          >
-            <MessageCircle className="h-4 w-4" />
-            Talk to Users
-          </Button>
-
-          <Button
-            onClick={() => setActivePage('progress')}
-            variant="outline"
-            className="w-full justify-start gap-2 rounded-xl border-[#E2E8F0] text-[#334155] hover:bg-[#F8FAFC] hover:text-[#2563EB]"
-          >
-            <BarChart3 className="h-4 w-4" />
-            Update Metrics
-          </Button>
-        </div>
-
-        {/* Quick Stats */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
-          <p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
-            This Week
-          </p>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-[#64748B]">Tasks completed</span>
-              <span className="text-sm font-bold text-[#0F172A]">2</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-[#64748B]">User interviews</span>
-              <span className="text-sm font-bold text-[#2563EB]">3/5</span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-[#64748B]">Streak</span>
-              <span className="text-sm font-bold text-[#0F172A]">5 days</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <CopilotChat snapshot={snapshot} />
     </aside>
   )
 }

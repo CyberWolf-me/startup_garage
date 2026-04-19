@@ -51,6 +51,7 @@
     "cmdk": "^1.1.1",
     "convex": "^1.31.7",
     "date-fns": "^4.1.0",
+    "dependencies": "^0.0.1",
     "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.23.24",
     "immer": "^10.2.0",

@@ -1,5 +1,7 @@
 import { Sidebar } from '@/components/layout/sidebar'
 import { AICopilotPanel } from '@/components/layout/ai-copilot-panel'
+import { TaskModals } from '@/components/layout/task-modals'
+import { InvestorAddDialog } from '@/components/layout/investor-add-dialog'
 import { useAppStore } from '@/lib/store'
 import { DashboardPage } from '@/pages/dashboard'
 import { TasksPage } from '@/pages/tasks'
@@ -28,10 +30,14 @@ export function AppLayout() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F8FAFC]">
+    <div className="flex h-screen min-h-0 overflow-hidden bg-[#F8FAFC]">
       <Sidebar />
-      <main className="flex-1 overflow-y-auto p-8">{renderPage()}</main>
+      <main className="min-w-0 flex-1 overflow-y-auto p-6 sm:p-8">
+        {renderPage()}
+      </main>
       <AICopilotPanel />
+      <TaskModals />
+      <InvestorAddDialog />
     </div>
   )
 }
